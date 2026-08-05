@@ -4,7 +4,7 @@ Prototipo web que calcula un índice de compatibilidad entre una vacante y vario
 
 Corre **100% en el navegador**: no envía datos a ningún servidor, no requiere backend ni conexión a internet para funcionar una vez cargada la página.
 
-🔗 **Demo en vivo:** (https://rekol08.github.io/laboratorio-matching-rrhh/)`
+🔗 **Demo en vivo:** ([https://rekol08.github.io/laboratorio-matching-rrhh/](https://rekol08.github.io/laboratorio-matching-rrhh/))`
 
 ---
 
