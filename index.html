@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorio de Compatibilidad · Matching Candidato–Vacante</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B1220;
+    --panel:#101A2C;
+    --panel-2:#0D1626;
+    --border:#223049;
+    --text:#E7EDF5;
+    --muted:#8CA0BE;
+    --cyan:#4CE0D2;
+    --amber:#F2A93B;
+    --red:#F2555A;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(76,224,210,0.08), transparent 60%),
+      radial-gradient(900px 500px at 5% 110%, rgba(242,169,59,0.06), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Space Grotesk', sans-serif;
+    line-height:1.5;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  a{color:inherit;}
+
+  header.top{
+    padding:28px clamp(16px,4vw,48px) 20px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--cyan);
+    margin:0 0 8px;
+  }
+  h1{
+    margin:0;
+    font-size:clamp(22px,3.4vw,32px);
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .top-note{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--muted);
+    max-width:340px;
+    text-align:right;
+  }
+  @media (max-width:720px){ .top-note{text-align:left;} }
+
+  main{
+    padding:28px clamp(16px,4vw,48px) 80px;
+    max-width:1280px;
+    margin:0 auto;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:20px;
+  }
+  @media (min-width:980px){
+    .grid{grid-template-columns:0.85fr 1.15fr;align-items:start;}
+  }
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:16px 18px;
+    border-bottom:1px solid var(--border);
+    background:var(--panel-2);
+  }
+  .panel-head h2{
+    margin:0;
+    font-size:14px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    font-family:'JetBrains Mono', monospace;
+    color:var(--text);
+  }
+  .panel-head .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .panel-body{padding:18px;}
+
+  label{
+    display:block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:14px 0 6px;
+  }
+  label:first-child{margin-top:0;}
+  label .req{color:var(--red);}
+  input[type=text], input[type=number], textarea{
+    width:100%;
+    background:#0A1322;
+    border:1px solid var(--border);
+    border-radius:6px;
+    color:var(--text);
+    padding:10px 12px;
+    font-family:'Space Grotesk', sans-serif;
+    font-size:14px;
+  }
+  textarea{resize:vertical;min-height:44px;}
+  input:focus, textarea:focus{
+    outline:2px solid var(--cyan);
+    outline-offset:1px;
+    border-color:var(--cyan);
+  }
+  .hint{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    margin-top:5px;
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media (max-width:520px){.row2{grid-template-columns:1fr;}}
+
+  .sample{
+    border:1px solid var(--border);
+    border-radius:8px;
+    margin-bottom:16px;
+    background:var(--panel-2);
+  }
+  .sample-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 14px;
+    border-bottom:1px solid var(--border);
+  }
+  .sample-id{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    font-weight:600;
+    color:var(--cyan);
+    border:1px solid rgba(76,224,210,0.4);
+    padding:3px 8px;
+    border-radius:4px;
+    letter-spacing:0.05em;
+  }
+  .sample-remove{
+    background:none;
+    border:1px solid var(--border);
+    color:var(--muted);
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    padding:5px 9px;
+    border-radius:5px;
+    cursor:pointer;
+  }
+  .sample-remove:hover{color:var(--red);border-color:var(--red);}
+  .sample-body{padding:14px;}
+
+  .btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    border-radius:6px;
+    padding:11px 16px;
+    cursor:pointer;
+    border:1px solid var(--border);
+    background:transparent;
+    color:var(--text);
+  }
+  .btn:hover{border-color:var(--cyan);color:var(--cyan);}
+  .btn-add{width:100%;}
+  .btn-primary{
+    background:var(--cyan);
+    border-color:var(--cyan);
+    color:#04211D;
+    font-weight:700;
+  }
+  .btn-primary:hover{background:#3fd0c2;color:#04211D;}
+
+  .actions{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    justify-content:space-between;
+    padding:16px 18px;
+    border-top:1px solid var(--border);
+    background:var(--panel-2);
+    flex-wrap:wrap;
+  }
+  .actions .status{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+  }
+
+  #results{margin-top:26px;}
+  #results h2.section-title{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    border-bottom:1px solid var(--border);
+    padding-bottom:10px;
+    margin:0 0 16px;
+  }
+
+  .result-card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:18px 20px;
+    margin-bottom:14px;
+  }
+  .result-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .result-name{font-size:17px;font-weight:600;margin:0 0 4px;}
+  .result-id{font-family:'JetBrains Mono', monospace;font-size:11px;color:var(--muted);}
+  .score-readout{
+    font-family:'JetBrains Mono', monospace;
+    font-size:28px;
+    font-weight:700;
+    text-align:right;
+  }
+  .score-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    color:var(--muted);
+    text-align:right;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+  }
+
+  .gauge{
+    position:relative;
+    height:10px;
+    border-radius:5px;
+    background:#0A1322;
+    border:1px solid var(--border);
+    margin:14px 0 4px;
+    overflow:hidden;
+  }
+  .gauge-fill{
+    height:100%;
+    border-radius:5px 0 0 5px;
+    transition:width 0.6s ease;
+  }
+  .gauge-ticks{
+    display:flex;
+    justify-content:space-between;
+    font-family:'JetBrains Mono', monospace;
+    font-size:9px;
+    color:var(--muted);
+    margin-bottom:14px;
+  }
+
+  .breakdown{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:12px;
+    margin-top:6px;
+  }
+  .bd-item{
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:7px;
+    padding:10px 12px;
+  }
+  .bd-item .bd-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--muted);
+    display:flex;
+    justify-content:space-between;
+  }
+  .bd-bar{
+    height:5px;
+    background:#0A1322;
+    border-radius:3px;
+    margin-top:7px;
+    overflow:hidden;
+  }
+  .bd-bar-fill{height:100%;border-radius:3px;}
+
+  .kw{
+    margin-top:12px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+  }
+  .kw-row{margin-bottom:5px;}
+  .kw-row .kw-label{color:var(--muted);margin-right:6px;}
+  .chip{
+    display:inline-block;
+    padding:2px 7px;
+    border-radius:4px;
+    margin:2px 3px 2px 0;
+    font-size:11px;
+  }
+  .chip-hit{background:rgba(76,224,210,0.14);color:var(--cyan);border:1px solid rgba(76,224,210,0.35);}
+  .chip-miss{background:rgba(242,85,90,0.1);color:var(--red);border:1px solid rgba(242,85,90,0.3);}
+
+  .discarded{
+    border:1px dashed var(--border);
+    border-radius:10px;
+    padding:14px 18px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:14px;
+  }
+  .discarded b{color:var(--red);}
+
+  footer{
+    padding:22px clamp(16px,4vw,48px) 40px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    border-top:1px solid var(--border);
+  }
+
+  ::selection{background:rgba(76,224,210,0.3);}
+  @media (prefers-reduced-motion:reduce){
+    .gauge-fill{transition:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <p class="eyebrow">Laboratorio · 01 / Reclutamiento y selección</p>
+    <h1>Matching Candidato–Vacante</h1>
+  </div>
+  <p class="top-note">Cada muestra se procesa solo si sigue el formato estándar del laboratorio. El cálculo corre 100% en tu navegador — ningún dato sale de esta página.</p>
+</header>
+
+<main>
+  <div class="grid">
+
+    <!-- REACTIVO DE REFERENCIA -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Reactivo de referencia</h2>
+        <span class="tag">vacante</span>
+      </div>
+      <div class="panel-body">
+        <label>Cargo <span class="req">*</span></label>
+        <input type="text" id="job-title" placeholder="Ej. Analista de Datos — Bibliotecas">
+
+        <label>Formación requerida <span class="req">*</span></label>
+        <textarea id="job-formacion" placeholder="Ej. Profesional en Ciencias de la Información, Ingeniería o afines"></textarea>
+
+        <label>Experiencia mínima (años) <span class="req">*</span></label>
+        <input type="number" id="job-exp" min="0" step="1" placeholder="Ej. 2">
+
+        <label>Habilidades técnicas requeridas <span class="req">*</span></label>
+        <textarea id="job-tecnicas" placeholder="Separadas por coma. Ej. Python, SQL, Google Apps Script, análisis de datos"></textarea>
+        <p class="hint">peso 35% del índice</p>
+
+        <label>Habilidades blandas requeridas</label>
+        <textarea id="job-blandas" placeholder="Ej. comunicación, trabajo en equipo, atención al detalle"></textarea>
+        <p class="hint">peso 15% del índice</p>
+
+        <label>Certificaciones deseadas</label>
+        <textarea id="job-cert" placeholder="Ej. Google Data Analytics, ITIL, Scrum"></textarea>
+        <p class="hint">peso 15% del índice · formación 15% · experiencia 20%</p>
+      </div>
+    </section>
+
+    <!-- BANDEJA DE MUESTRAS -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Bandeja de muestras</h2>
+        <span class="tag" id="sample-count">0 muestras</span>
+      </div>
+      <div class="panel-body" id="samples-container"></div>
+      <div class="panel-body" style="padding-top:0;">
+        <button class="btn btn-add" onclick="addSample()">+ Añadir muestra (candidato)</button>
+      </div>
+      <div class="actions">
+        <span class="status" id="status-line">Listo para ejecutar</span>
+        <button class="btn btn-primary" onclick="runAnalysis()">Ejecutar análisis</button>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="results"></div>
+</main>
+
+<footer>
+  Prototipo de laboratorio para RRHH — el formato de muestra (campos fijos por candidato) es el requisito único de entrada para que el motor de matching pueda leer y comparar cada perfil. Listo para conectarse luego a un backend en Google Apps Script o a un modelo de IA para ponderaciones más finas.
+</footer>
+
+<script>
+let sampleCounter = 0;
+
+function genSampleId(){
+  sampleCounter++;
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let suffix = '';
+  for(let i=0;i<4;i++){ suffix += chars[Math.floor(Math.random()*chars.length)]; }
+  return 'MST-' + String(sampleCounter).padStart(2,'0') + suffix.slice(0,2);
+}
+
+function addSample(){
+  const id = genSampleId();
+  const container = document.getElementById('samples-container');
+  const div = document.createElement('div');
+  div.className = 'sample';
+  div.dataset.sampleId = id;
+  div.innerHTML = `
+    <div class="sample-head">
+      <span class="sample-id">${id}</span>
+      <button class="sample-remove" onclick="this.closest('.sample').remove(); updateCount();">quitar</button>
+    </div>
+    <div class="sample-body">
+      <label>Nombre / código del candidato <span class="req">*</span></label>
+      <input type="text" class="c-nombre" placeholder="Ej. Candidato A">
+
+      <div class="row2">
+        <div>
+          <label>Formación</label>
+          <textarea class="c-formacion" placeholder="Ej. Ingeniería de Sistemas"></textarea>
+        </div>
+        <div>
+          <label>Años de experiencia</label>
+          <input type="number" class="c-exp" min="0" step="1" placeholder="Ej. 3">
+        </div>
+      </div>
+
+      <label>Habilidades técnicas</label>
+      <textarea class="c-tecnicas" placeholder="Separadas por coma. Ej. Python, SQL, Power BI"></textarea>
+
+      <label>Habilidades blandas</label>
+      <textarea class="c-blandas" placeholder="Ej. comunicación, liderazgo"></textarea>
+
+      <label>Certificaciones</label>
+      <textarea class="c-cert" placeholder="Ej. Google Data Analytics"></textarea>
+    </div>
+  `;
+  container.appendChild(div);
+  updateCount();
+}
+
+function updateCount(){
+  const n = document.querySelectorAll('.sample').length;
+  document.getElementById('sample-count').textContent = n + (n===1 ? ' muestra' : ' muestras');
+}
+
+function normalize(str){
+  return (str||'')
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .trim();
+}
+
+function toList(str){
+  return normalize(str).split(',').map(s=>s.trim()).filter(Boolean);
+}
+
+function keywordScore(reqList, haveList){
+  if(reqList.length === 0) return {score:100, matched:[], missing:[]};
+  const matched = reqList.filter(r => haveList.some(h => h.includes(r) || r.includes(h)));
+  const missing = reqList.filter(r => !matched.includes(r));
+  return {score: Math.round((matched.length/reqList.length)*100), matched, missing};
+}
+
+function textOverlapScore(reqText, haveText){
+  const reqWords = [...new Set(normalize(reqText).split(/\s+/).filter(w=>w.length>3))];
+  const haveWords = new Set(normalize(haveText).split(/\s+/).filter(w=>w.length>3));
+  if(reqWords.length===0) return 100;
+  const hits = reqWords.filter(w => haveWords.has(w)).length;
+  return Math.round((hits/reqWords.length)*100);
+}
+
+function expScore(required, have){
+  required = Number(required)||0;
+  have = Number(have)||0;
+  if(required <= 0) return 100;
+  return Math.min(100, Math.round((have/required)*100));
+}
+
+function colorForScore(score){
+  if(score >= 75) return 'var(--cyan)';
+  if(score >= 50) return 'var(--amber)';
+  return 'var(--red)';
+}
+
+function runAnalysis(){
+  const jobTitle = document.getElementById('job-title').value.trim();
+  const jobFormacion = document.getElementById('job-formacion').value;
+  const jobExp = document.getElementById('job-exp').value;
+  const jobTecnicas = toList(document.getElementById('job-tecnicas').value);
+  const jobBlandas = toList(document.getElementById('job-blandas').value);
+  const jobCert = toList(document.getElementById('job-cert').value);
+
+  const statusEl = document.getElementById('status-line');
+  const resultsEl = document.getElementById('results');
+  resultsEl.innerHTML = '';
+
+  if(!jobTitle || !jobFormacion || !jobExp || jobTecnicas.length===0){
+    statusEl.textContent = 'Falta completar el reactivo de referencia (campos marcados *)';
+    statusEl.style.color = 'var(--red)';
+    return;
+  }
+
+  const samples = document.querySelectorAll('.sample');
+  if(samples.length === 0){
+    statusEl.textContent = 'Añade al menos una muestra para analizar';
+    statusEl.style.color = 'var(--red)';
+    return;
+  }
+
+  let processed = 0;
+  let discarded = 0;
+  const results = [];
+  const discardedEls = [];
+
+  samples.forEach(s => {
+    const id = s.dataset.sampleId;
+    const nombre = s.querySelector('.c-nombre').value.trim();
+
+    if(!nombre){
+      discarded++;
+      const d = document.createElement('div');
+      d.className = 'discarded';
+      d.innerHTML = `<span class="sample-id">${id}</span> — <b>descartada</b>: no cumple el formato único requerido (falta nombre/código del candidato).`;
+      discardedEls.push(d);
+      return;
+    }
+
+    const formacion = s.querySelector('.c-formacion').value;
+    const exp = s.querySelector('.c-exp').value;
+    const tecnicas = toList(s.querySelector('.c-tecnicas').value);
+    const blandas = toList(s.querySelector('.c-blandas').value);
+    const cert = toList(s.querySelector('.c-cert').value);
+
+    const sFormacion = textOverlapScore(jobFormacion, formacion);
+    const sExp = expScore(jobExp, exp);
+    const sTecnicas = keywordScore(jobTecnicas, tecnicas);
+    const sBlandas = keywordScore(jobBlandas, blandas);
+    const sCert = keywordScore(jobCert, cert);
+
+    const overall = Math.round(
+      sFormacion*0.15 + sExp*0.20 + sTecnicas.score*0.35 + sBlandas.score*0.15 + sCert.score*0.15
+    );
+
+    processed++;
+
+    const card = document.createElement('div');
+    card.className = 'result-card';
+    const c = colorForScore(overall);
+    card.innerHTML = `
+      <div class="result-top">
+        <div>
+          <p class="result-name">${nombre}</p>
+          <span class="result-id">${id}</span>
+        </div>
+        <div>
+          <div class="score-readout" style="color:${c}">${overall}%</div>
+          <div class="score-label">índice de compatibilidad</div>
+        </div>
+      </div>
+      <div class="gauge"><div class="gauge-fill" style="width:${overall}%; background:${c};"></div></div>
+      <div class="gauge-ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+
+      <div class="breakdown">
+        ${bdItem('Formación', sFormacion)}
+        ${bdItem('Experiencia', sExp)}
+        ${bdItem('Técnicas', sTecnicas.score)}
+        ${bdItem('Blandas', sBlandas.score)}
+        ${bdItem('Certificaciones', sCert.score)}
+      </div>
+
+      <div class="kw">
+        ${kwRow('Técnicas', sTecnicas)}
+        ${kwRow('Blandas', sBlandas)}
+        ${kwRow('Certificaciones', sCert)}
+      </div>
+    `;
+    results.push({card, overall});
+  });
+
+  results.sort((a,b) => b.overall - a.overall);
+
+  const title = document.createElement('h2');
+  title.className = 'section-title';
+  title.textContent = `Resultados · ${jobTitle} · ${processed} procesadas, ${discarded} descartadas`;
+  resultsEl.appendChild(title);
+
+  results.forEach(item => resultsEl.appendChild(item.card));
+  discardedEls.forEach(el => resultsEl.appendChild(el));
+
+  statusEl.textContent = `Análisis ejecutado — ${processed} muestra(s) procesada(s)`;
+  statusEl.style.color = 'var(--cyan)';
+  resultsEl.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function bdItem(label, score){
+  const c = colorForScore(score);
+  return `
+    <div class="bd-item">
+      <div class="bd-label"><span>${label}</span><span style="color:${c}">${score}%</span></div>
+      <div class="bd-bar"><div class="bd-bar-fill" style="width:${score}%; background:${c};"></div></div>
+    </div>
+  `;
+}
+
+function kwRow(label, result){
+  if(!result.matched.length && !result.missing.length) return '';
+  const hits = result.matched.map(k => `<span class="chip chip-hit">${k}</span>`).join('');
+  const miss = result.missing.map(k => `<span class="chip chip-miss">${k}</span>`).join('');
+  return `<div class="kw-row"><span class="kw-label">${label}:</span>${hits}${miss}</div>`;
+}
+
+// Estado inicial: dos muestras de ejemplo listas para editar
+addSample();
+addSample();
+</script>
+
+</body>
+</html>
